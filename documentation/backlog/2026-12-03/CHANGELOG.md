@@ -3,8 +3,8 @@
 **Area:** infra
 **What:** `DJANGO_SECRET_KEY` and `DB_PASSWORD` must be set in `.env`. Django and Compose no longer substitute an insecure key or a hardcoded password.
 **Why:** A project should not run on a secret that lives in the source.
-**Layers:** `backend/app/settings.py`, `docker-compose.yml`, `docker-compose.override.yml`, `.env.example`, `AGENTS.md`, `DECISIONS.md`
-**Verified:** not run
+**Layers:** `backend/app/settings.py`, `docker-compose.yml`, `docker-compose.override.yml`, `.env.example`, `AGENTS.md`, `DECISIONS.md`, `documentation/stack-review.md`
+**Verified:** `docker compose --env-file /dev/null config` fails on `DB_PASSWORD`. With `.env`, health at `http://127.0.0.1:3006/api/v1/health/` returns 200 and `tests.test_session` passes.
 **Follow-ups:** none
 
 ## Stack review is written down
