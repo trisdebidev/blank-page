@@ -1,0 +1,54 @@
+# Development overrides (auto-loaded by Docker Compose)
+# Usage: docker compose up -d
+
+services:
+  nginx:
+    image: nginx:1.30.8-alpine
+    container_name: blank-dev-nginx
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-3006}:80"
+    volumes:
+      - ./nginx.dev.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - frontend
+      - backend
+
+  postgres:
+    container_name: blank-dev-postgres
+    environment:
+      POSTGRES_DB: blank
+      POSTGRES_USER: blank
+
+  frontend:
+    container_name: blank-dev-frontend
+    build:
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      VITE_API_PROXY: http://backend:8000
+      HMR_CLIENT_PORT: ${PORT:-3006}
+    command: ["sh", "/app/docker-entrypoint.dev.sh"]
+    expose:
+      - "5173"
+
+  backend:
+    container_name: blank-dev-backend
+    user: "0:0"
+    volumes:
+      - ./backend:/app/backend
+      - ./frontend/package.json:/app/frontend/package.json:ro
+      - backend_py_deps:/home/app/.local
+    command: ["sh", "/app/backend/docker-entrypoint.dev.sh"]
+    environment:
+      APP_UID: ${APP_UID:-1000}
+      APP_GID: ${APP_GID:-1000}
+      DJANGO_DEBUG: "true"
+      DB_NAME: blank
+      DB_USER: blank
+
+volumes:
+  frontend_node_modules:
+  backend_py_deps:

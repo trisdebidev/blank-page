@@ -1,0 +1,35 @@
+---
+description: Every agent session records what it changed, why, and what it left behind in documentation/backlog/
+alwaysApply: true
+---
+
+# Agent backlog (required every session)
+
+The codebase changes daily and git history is coarse. Ledgers under `documentation/backlog/` are the running memory for humans and agents. Update them **before ending any turn that changed code, SQL, config, or docs**. Reading them at session start is cheap; do it when the task touches an area you have not seen this session.
+
+| Location | Append when | Format |
+|----------|-------------|--------|
+| `YYYY-MM-DD/CHANGELOG.md` | You changed anything. Create the day folder on first write that calendar day. One entry per task, newest first within the day. | `## <short title>` then `**Area:**`, `**What:**`, `**Why:**`, `**Layers:**`, `**Verified:**`, `**Follow-ups:**` — do not repeat the date in the heading; the folder is the date |
+| `DECISIONS.md` | You chose between approaches, rejected an alternative, or set a contract another agent could undo later. | `## D-NNN — <decision>` with Context / Decision / Consequences. Never edit past entries; supersede with a new one. |
+| `BACKLOG.md` | You noticed something out of scope: tech debt, missing test, unclear behaviour, dead code, doc drift, flaky check. Also when you **resolve** an item (move it to Done). | Checkbox bullets under Open / Done, tagged `[frontend]`, `[backend]`, `[sql]`, `[docs]`, `[infra]`, `[test]`. |
+| `README.md` | You add a new day folder. | Add a row to the day index table, newest date first. |
+
+## CHANGELOG entry rules
+
+- Write for a reader who was not in the session. Name the user-visible behaviour or the contract, not the diff.
+- `**Layers:**` lists the chain touched, e.g. `sql init_schema.sql, model profiles.py, request psqlAuthReq.py, view profiles.py, AGENTS.md`.
+- `**Verified:**` names the commands actually run or says `not run`. Never imply verification that did not happen.
+- If `AGENTS.md` describes the area you changed, update that doc and say so in the entry.
+- Removing files, routes, or schema objects always gets an entry.
+
+## Also keep current
+
+- `AGENTS.md` when layout, env vars, the database contract, or a folder convention changes. It is the boot file.
+
+## Do not
+
+- Do not log routine noise (formatting-only, comment tweaks) unless it changed behaviour.
+- Do not duplicate the diff. Three to eight lines per changelog entry is the target.
+- Do not put open questions only in chat. If you are unsure and stopped, write the question in `BACKLOG.md`.
+- Do not append to a previous day's `CHANGELOG.md` after the calendar date has rolled over. Start today's folder instead.
+- Do not add or run tests for `backend/modules/psql/` or `backend/sql/`. Tests cover backend scripts, endpoints, and function calls (D-013).

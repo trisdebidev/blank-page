@@ -1,0 +1,4 @@
+-- Blueprint for a new database: functions and triggers.
+-- Tables and indexes live in init_schema.sql.
+-- Run this after init_schema.sql.
+-- There are no triggers yet.
