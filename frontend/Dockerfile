@@ -8,7 +8,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM nginx:1.30.8-alpine AS runner
+FROM nginx:1.31.0-alpine AS runner
 
 COPY --from=builder /app/build /usr/share/nginx/html
 
