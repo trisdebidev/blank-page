@@ -1,3 +1,4 @@
+# Dependabot version updates. Security config maintained by Security Bot; merge only after human review.
 version: 2
 updates:
   - package-ecosystem: "pip"
