@@ -3,6 +3,7 @@ version: 2
 updates:
   - package-ecosystem: "pip"
     directory: "/backend"
+    target-branch: "staging"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -14,6 +15,7 @@ updates:
 
   - package-ecosystem: "npm"
     directory: "/frontend"
+    target-branch: "staging"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -25,6 +27,7 @@ updates:
 
   - package-ecosystem: "docker"
     directories: ["/backend", "/frontend"]
+    target-branch: "staging"
     schedule:
       interval: "weekly"
       day: "monday"
