@@ -1,3 +1,6 @@
+# Standard imports
+import functools
+
 # Custom imports
 from psql.operations import database
 from psql.models.auth import profiles
@@ -10,10 +13,21 @@ def _hash_password(password: str) -> str:
     return make_password(password)
 
 
+@functools.cache
+def _dummy_hash() -> str:
+    from django.contrib.auth.hashers import make_password
+    from django.utils.crypto import get_random_string
+    return make_password(get_random_string(32))
+
+
+# A missing profile or an empty hash still runs the hasher on the submitted
+# password, so a failed sign-in takes as long whether or not the email exists.
 def _password_matches(password: str, encoded: str) -> bool:
-    if not encoded:
-        return False
     from django.contrib.auth.hashers import check_password
+    dummy = _dummy_hash()
+    if not encoded:
+        check_password(password, dummy)
+        return False
     return check_password(password, encoded)
 
 
@@ -64,7 +78,8 @@ class AuthRequests:
 
     def authenticate(self, email: str, password: str):
         profile = self.getProfile(email=email)
-        if profile and _password_matches(password, profile.password_hash):
+        encoded = profile.password_hash if profile else ""
+        if _password_matches(password, encoded):
             return profile
         return None
 
