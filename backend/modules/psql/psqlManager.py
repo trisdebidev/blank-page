@@ -4,7 +4,7 @@ from contextlib import contextmanager
 # Custom imports
 from psql.config import Logging, connection
 from psql.models.auth import profiles
-from psql.requests import psqlAuthReq
+from psql.requests import psqlAuthReq, psqlSigninReq
 
 
 class Manager:
@@ -16,6 +16,7 @@ class Manager:
         self.db_connection.connect(schema_name)
 
         self.auth_manager = psqlAuthReq.AuthRequests(self.db_connection)
+        self.signin_manager = psqlSigninReq.SigninRequests(self.db_connection)
 
         self.logger.debug(f"PsqlManager initialized with schema: {schema_name}")
 
@@ -23,7 +24,7 @@ class Manager:
         self.db_connection.close()
 
     def _databases(self):
-        return (self.auth_manager.psql_database,)
+        return (self.auth_manager.psql_database, self.signin_manager.psql_database)
 
     @contextmanager
     def transaction(self):
@@ -59,6 +60,20 @@ class Manager:
 
     def ensureTemplateProfile(self):
         return self.auth_manager.ensureTemplateProfile()
+
+    ################################################ SIGN-IN ATTEMPTS ################################################
+
+    def reserveEmailAttempt(self, email: str, window_seconds: int):
+        return self.signin_manager.reserveEmailAttempt(email, window_seconds)
+
+    def reserveClientAttempt(self, client_address: str, window_seconds: int):
+        return self.signin_manager.reserveClientAttempt(client_address, window_seconds)
+
+    def releaseAttempt(self, attempt):
+        return self.signin_manager.releaseAttempt(attempt)
+
+    def deleteExpiredAttempts(self, window_seconds: int):
+        return self.signin_manager.deleteExpiredAttempts(window_seconds)
 
     ################################################ UPDATES ################################################
 
