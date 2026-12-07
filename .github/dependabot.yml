@@ -1,4 +1,4 @@
-# Dependabot version updates. Security config maintained by Security Bot; merge only after human review.
+# Dependabot version updates, targeting develop. Security config maintained by Security Bot; it merges develop PRs that pass tests, and Docker base-image PRs untested for Tristan to test.
 version: 2
 updates:
   - package-ecosystem: "pip"
