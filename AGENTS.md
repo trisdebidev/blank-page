@@ -70,7 +70,7 @@ Add a table by adding a model, request functions, and the read or create methods
 
 `backend/api/urls.py` only maps paths. Each endpoint lives in its own file under `backend/api/views/` (`health.py`, `session.py`, `profiles.py`). A new endpoint adds a view file and one path. The view calls the manager, then `close()` it (D-016).
 
-Public routes live under `/api/v1/` (D-021). Django signs the session cookie (`signed_cookies`). It does not store sessions in Postgres. `GET /api/v1/session/` returns the signed-in profile or 401, and sets the CSRF cookie. `POST /api/v1/session/` checks the profile hash and stores `profile_id`. `DELETE /api/v1/session/` clears it. The hash is Django's `make_password` / `check_password`. `getJSON()` does not include `password_hash`.
+Public routes live under `/api/v1/` (D-021). Django signs the session cookie (`signed_cookies`). It does not store sessions in Postgres. `GET /api/v1/session/` returns the signed-in profile or 401, and sets the CSRF cookie. `POST /api/v1/session/` checks the profile hash and stores `profile_id`. `DELETE /api/v1/session/` clears it. The hash is Django's `make_password` / `check_password`. A missing email or an empty hash still runs `check_password` on the submitted password, against a dummy hash, so a failed sign-in takes the same time either way (D-024). `getJSON()` does not include `password_hash`.
 
 When `DJANGO_DEBUG` is true and `hello@localhost` is missing, the session view creates that profile with password `hello`. Debug off does not seed. A row with an empty hash cannot sign in.
 

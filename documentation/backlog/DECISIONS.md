@@ -13,6 +13,14 @@ Template:
 **Consequences:** What this constrains for future work.
 ```
 
+## D-024 — Every failed sign-in runs the password hasher
+
+**Date:** 2026-12-07  **Status:** accepted
+**Context:** `authenticate` returned at once when the email had no profile or the stored hash was empty, and ran PBKDF2 only for a real hash. The 401 body was the same, but the response time showed which emails are registered.
+**Decision:** `psqlAuthReq.authenticate` always makes one `check_password` call on the submitted password. When there is no profile or the hash is empty, it checks against a dummy hash. `_dummy_hash()` builds that hash once per process with the default hasher, from a random value. The status code and the response text stay the same.
+**Alternatives rejected:** Calling `check_password` with an empty hash and relying on Django's built-in fake runtime. That path hashes a random string, not the submitted password, and it never runs for a missing profile. Hardcoding a hash literal, which would drift from the default iteration count when Django upgrades.
+**Consequences:** Do not add an early return before the hasher in sign-in, such as a fast path for missing profiles or empty hashes. A second way to sign in must go through `authenticate`.
+
 ## D-023 — Secrets come only from .env
 
 **Date:** 2026-12-03  **Status:** accepted
