@@ -14,7 +14,7 @@ Newest first. Append new work to today's folder; create `documentation/backlog/Y
 
 | Date | Entries |
 |------|---------|
-| [2026-12-07](2026-12-07/CHANGELOG.md) | Sign-in attempts are limited per email and per client |
+| [2026-12-07](2026-12-07/CHANGELOG.md) | Failed sign-in takes the same time for unknown emails; Sign-in attempts are limited per email and per client |
 | [2026-12-03](2026-12-03/CHANGELOG.md) | Secrets have no fallback; Stack review is written down; Prod Compose requires the secret and the database password; Public API is /api/v1 and the secure pins moved; Template has no local env file; Plain Compose starts the dev stack |
 | [2026-12-01](2026-12-01/CHANGELOG.md) | Profile login replaces the database-password probe; Dev dependencies reload without an image rebuild; Endpoints live under api/views; Hello world shows the database login; Nginx config sits at the repo root; Tests stay off the psql module; The manager only calls request functions; The manager does not run migrations; Schema setup runs once per process; The connection script reads in one pass; Update and delete route the object they are given; The manager has one update and one delete; A missing profile returns at the end; Blueprint statements are one list; Shared SQL helpers sit on the psql module; Session ledgers |
 
