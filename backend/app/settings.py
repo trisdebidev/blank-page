@@ -45,6 +45,11 @@ MIDDLEWARE = [
 
 SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 
+# Sign-in attempts allowed per email and per client address in one window.
+# The counters live in Postgres so every Gunicorn worker sees them.
+SIGNIN_ATTEMPT_LIMIT = 3
+SIGNIN_WINDOW_SECONDS = 15 * 60
+
 ROOT_URLCONF = 'app.urls'
 
 TEMPLATES = [

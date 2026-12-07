@@ -46,7 +46,7 @@ One Postgres schema, `public`. Domain data does not use the Django ORM (D-002). 
 | `psqlManager.py` | Opens a pooled connection and exposes domain operations |
 | `sqlFiles.py` | Shared SQL paths and the statement splitter. `SQL_DIR`, `INIT_SQL`, `statements()`, `init_statements()` |
 | `models/` | Row objects. A profile is `models/auth/profiles.py` |
-| `requests/` | SQL for one domain. Profiles go through `requests/psqlAuthReq.py` |
+| `requests/` | SQL for one domain. Profiles go through `requests/psqlAuthReq.py`. Sign-in counters go through `requests/psqlSigninReq.py` |
 | `config/connection.py` | Connection pool. Host `postgres`, database from `DB_NAME`, `DB_USER`, `DB_PASSWORD` |
 | `operations/database.py` | `execute`, `select`, `insert`, `delete`, and transactions |
 
@@ -71,6 +71,8 @@ Add a table by adding a model, request functions, and the read or create methods
 `backend/api/urls.py` only maps paths. Each endpoint lives in its own file under `backend/api/views/` (`health.py`, `session.py`, `profiles.py`). A new endpoint adds a view file and one path. The view calls the manager, then `close()` it (D-016).
 
 Public routes live under `/api/v1/` (D-021). Django signs the session cookie (`signed_cookies`). It does not store sessions in Postgres. `GET /api/v1/session/` returns the signed-in profile or 401, and sets the CSRF cookie. `POST /api/v1/session/` checks the profile hash and stores `profile_id`. `DELETE /api/v1/session/` clears it. The hash is Django's `make_password` / `check_password`. `getJSON()` does not include `password_hash`.
+
+Sign-in is limited per email and per client address (D-024). Each `POST /api/v1/session/` reserves one attempt in both buckets in `signin_attempts` before the password is checked. `SIGNIN_ATTEMPT_LIMIT` (3) attempts fit in one `SIGNIN_WINDOW_SECONDS` (15 minutes) window, counted from the bucket's first attempt. Past the limit, the view returns the same 401 and `Email or password is wrong` without calling the hasher. A success gives back only its own reservation. The email bucket uses `LOWER(email)`, the same comparison as the profile lookup. The client is `X-Real-IP`, which nginx overwrites with the connecting address, or `REMOTE_ADDR` when that header is absent. `X-Forwarded-For` is never used. If a TLS proxy sits in front of nginx, nginx must restore the real client address (`set_real_ip_from`). Otherwise every visitor shares one client bucket. The counters live in Postgres so both Gunicorn workers share them.
 
 When `DJANGO_DEBUG` is true and `hello@localhost` is missing, the session view creates that profile with password `hello`. Debug off does not seed. A row with an empty hash cannot sign in.
 
@@ -97,7 +99,7 @@ When a table, column, index, or trigger changes:
 
 Do not put `INSERT`, `UPDATE`, `DELETE`, or `ALTER` in the init scripts. Data changes belong in request code. Do not rely on the init scripts to upgrade a database that already has the old objects.
 
-The initial `profiles` table was created from the blueprint. Later changes, starting with `password_hash`, have a migration.
+The initial `profiles` table was created from the blueprint. Later changes, starting with `password_hash`, have a migration. `signin_attempts` arrived with `migrations/20261207_signin_attempts.sql`.
 
 ## Tests
 

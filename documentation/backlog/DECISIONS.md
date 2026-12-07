@@ -13,6 +13,14 @@ Template:
 **Consequences:** What this constrains for future work.
 ```
 
+## D-024 — Sign-in attempts are reserved in Postgres before the password check
+
+**Date:** 2026-12-07  **Status:** accepted
+**Context:** `POST /api/v1/session/` checked every password it was sent. Anyone could guess without limit, and overlapping guesses kept both Gunicorn workers inside the hasher.
+**Decision:** `signin_attempts` holds one hashed bucket per email (`LOWER(email)`) and per client address (`X-Real-IP`, else `REMOTE_ADDR`). Each sign-in reserves one attempt in each bucket with one atomic upsert before `authenticate` runs. Past `SIGNIN_ATTEMPT_LIMIT` in one `SIGNIN_WINDOW_SECONDS` fixed window, the view returns the wrong-password 401 without hashing. A success releases only its own reservation. Refused attempts do not extend the window.
+**Alternatives rejected:** Counting in process memory or in Django's local-memory cache, because the two workers do not share it. A file cache, because it cannot reserve atomically. Counting only after a failed hash, because overlapping requests would all pass the check before any failure is written. Clearing the client bucket on success, because one valid account would then reset the limit for password spraying. Trusting `X-Forwarded-For`, because the caller controls it.
+**Consequences:** Anyone can lock an email for one window by sending wrong passwords. That is the cost of the per-email limit. Behind a TLS proxy, nginx must restore the client address, or all visitors share one client bucket. A new sign-in path must call `_reserve_attempt` before it checks a password.
+
 ## D-023 — Secrets come only from .env
 
 **Date:** 2026-12-03  **Status:** accepted
