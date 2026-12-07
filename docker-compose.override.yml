@@ -3,7 +3,7 @@
 
 services:
   nginx:
-    image: nginx:1.30.8-alpine
+    image: nginx:1.31.0-alpine
     container_name: blank-dev-nginx
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-3006}:80"
